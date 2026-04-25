@@ -24,7 +24,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.toml') }}
 
       - name: Build
         run: cargo build --release
@@ -32,9 +32,12 @@ jobs:
       - name: Generate fixtures
         run: cargo run --release --bin gen_fixtures
 
+      - name: Create reports directory
+        run: mkdir -p reports
+
       - name: Replay — happy path (should PASS)
         run: |
-          cargo run --release -- replay \
+          cargo run --release --bin stableguard -- replay \
             --trace fixtures/traces/happy_payment.jsonl \
             --output reports/happy.json
           echo "Happy path passed ✅"
@@ -42,7 +45,7 @@ jobs:
       - name: Replay — negative balance (should FAIL)
         run: |
           set +e
-          cargo run --release -- replay \
+          cargo run --release --bin stableguard -- replay \
             --trace fixtures/traces/negative_balance.jsonl \
             --output reports/negative_balance.json
           EXIT_CODE=$?
@@ -56,7 +59,7 @@ jobs:
       - name: Replay — excessive drift (should FAIL)
         run: |
           set +e
-          cargo run --release -- replay \
+          cargo run --release --bin stableguard -- replay \
             --trace fixtures/traces/excessive_drift.jsonl \
             --output reports/excessive_drift.json
           EXIT_CODE=$?
@@ -70,7 +73,7 @@ jobs:
       - name: Replay — invalid finality (should FAIL)
         run: |
           set +e
-          cargo run --release -- replay \
+          cargo run --release --bin stableguard -- replay \
             --trace fixtures/traces/invalid_finality.jsonl \
             --output reports/invalid_finality.json
           EXIT_CODE=$?
