@@ -1,0 +1,92 @@
+name: StableGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  replay-check:
+    name: Replay Invariant Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Generate fixtures
+        run: cargo run --release --bin gen_fixtures
+
+      - name: Replay — happy path (should PASS)
+        run: |
+          cargo run --release -- replay \
+            --trace fixtures/traces/happy_payment.jsonl \
+            --output reports/happy.json
+          echo "Happy path passed ✅"
+
+      - name: Replay — negative balance (should FAIL)
+        run: |
+          set +e
+          cargo run --release -- replay \
+            --trace fixtures/traces/negative_balance.jsonl \
+            --output reports/negative_balance.json
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -eq 1 ]; then
+            echo "Correctly detected negative balance violation ✅"
+          else
+            echo "Expected exit code 1, got $EXIT_CODE ❌"
+            exit 1
+          fi
+
+      - name: Replay — excessive drift (should FAIL)
+        run: |
+          set +e
+          cargo run --release -- replay \
+            --trace fixtures/traces/excessive_drift.jsonl \
+            --output reports/excessive_drift.json
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -eq 1 ]; then
+            echo "Correctly detected drift violation ✅"
+          else
+            echo "Expected exit code 1, got $EXIT_CODE ❌"
+            exit 1
+          fi
+
+      - name: Replay — invalid finality (should FAIL)
+        run: |
+          set +e
+          cargo run --release -- replay \
+            --trace fixtures/traces/invalid_finality.jsonl \
+            --output reports/invalid_finality.json
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -eq 1 ]; then
+            echo "Correctly detected finality violation ✅"
+          else
+            echo "Expected exit code 1, got $EXIT_CODE ❌"
+            exit 1
+          fi
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stableguard-reports
+          path: reports/
+
+      - name: Run tests
+        run: cargo test --all

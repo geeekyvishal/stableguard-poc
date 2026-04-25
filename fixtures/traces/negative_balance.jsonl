@@ -1,0 +1,2 @@
+{"sequence":0,"timestamp_ms":1700000000000,"schema_version":1,"prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","payload":{"type":"PriceUpdate","rate_usd":95000.0}}
+{"sequence":1,"timestamp_ms":1700000001000,"schema_version":1,"prev_hash":"38ce3904496640d13035744986c93c783352bc3eb2c5a45f7dcfb5520366314b","payload":{"type":"BalanceUpdate","receiver_sats":500000,"provider_sats":2000000,"expected_usd_cents":-100,"backing_sats":500000,"native_sats":0,"price_usd":95000.0}}

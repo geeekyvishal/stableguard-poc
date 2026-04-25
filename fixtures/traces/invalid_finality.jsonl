@@ -1,0 +1,3 @@
+{"sequence":0,"timestamp_ms":1700000000000,"schema_version":1,"prev_hash":"0000000000000000000000000000000000000000000000000000000000000000","payload":{"type":"PriceUpdate","rate_usd":97000.0}}
+{"sequence":1,"timestamp_ms":1700000001000,"schema_version":1,"prev_hash":"96a9c00350093f5183380312197a6acc34f4055dce16e35ae90465e1eb1bfb23","payload":{"type":"PaymentSent","payment_id":"pay_001","amount_msat":50000000,"reason":"user"}}
+{"sequence":2,"timestamp_ms":1700000002000,"schema_version":1,"prev_hash":"de6174b04676d60d752f1fcecb68ece8ced3f24466eb2bb8aa77aa250cb6a86a","payload":{"type":"PaymentFinalized","payment_id":"pay_001","status":"maybe"}}
